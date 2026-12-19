@@ -1,11 +1,8 @@
-"""
-DS5007 Fall 2026 — Assignment 1
-Binary sarcasm detection for Urdu social-media text.
+"""Urdu sarcasm detection for social-media text.
 
 Predict is_sarcastic (1 = sarcastic, 0 = non-sarcastic) from urdu_text.
 
-Run from this folder:
-    python urdu_sarcasm.py
+    python src/urdu_sarcasm.py
 """
 
 from __future__ import annotations

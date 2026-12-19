@@ -1,10 +1,10 @@
 # Dataset
 
-`urdu_sarcastic_dataset.csv` is the course dataset for DS5007 Assignment 1.
+`urdu_sarcastic_dataset.csv` contains Urdu social-media posts labelled for sarcasm.
 
 | Column | Meaning |
 | --- | --- |
-| `urdu_text` | Urdu social-media post |
-| `is_sarcastic` | `1` sarcastic, `0` non-sarcastic |
+| `urdu_text` | Post text |
+| `is_sarcastic` | `1` sarcastic, `0` not sarcastic |
 
 After dropping missing rows and resolving duplicate texts, the pipeline uses 14,692 unique posts, split 70 / 15 / 15 with seed 42.
