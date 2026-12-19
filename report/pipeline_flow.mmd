@@ -1,0 +1,64 @@
+---
+title: DS5007 NLP Assignment 1 — Urdu Sarcasm Detection Workflow
+config:
+  layout: elk
+---
+flowchart TD
+  subgraph PREP["Data preparation"]
+    A["urdu_sarcastic_dataset.csv"]
+    B["Keep urdu_text + is_sarcastic<br/>drop missing: 105 text, 56 label → 19,955"]
+    C["EDA: class balance, length, emoji, code-mix"]
+    D["Urdu normalization<br/>Arabic→Urdu letters, NFC, diacritics, URL/@ tokens"]
+    E["Dedup: 4,742 duplicate texts<br/>125 conflicts resolved, 521 dropped"]
+    F["14,692 unique posts<br/>8,665 non-sarc / 6,027 sarc"]
+    G["Leakage check: 1,958 test rows<br/>would overlap train without dedup"]
+    H["Stratified 70/15/15 seed 42<br/>Train 10,284 | Val 2,204 | Test 2,204<br/>~41% sarcastic each"]
+  end
+
+  subgraph FEAT["Features"]
+    F1["TF-IDF word 1–2 grams max 40k"]
+    F2["TF-IDF char 3–5 grams max 40k"]
+    F3["13 stylistic cues optional"]
+    F4["BiLSTM vocab 8,828 max_len 48"]
+    F5["DistilBERT tokenizer max_len 64<br/>minimal_clean for subwords"]
+  end
+
+  subgraph CLAS["Classical path"]
+    C1["LogReg 7-way ablation + tune C"]
+    C2["Best val: norm_word_char C=1.0"]
+    C3["LogReg test macro-F1 0.818 acc 0.823"]
+    C4["Linear SVM word_char_cues<br/>test F1 0.804"]
+    C5["Multinomial NB word<br/>test F1 0.779"]
+  end
+
+  subgraph NEU["Neural paths"]
+    N1["Attention BiLSTM 128-dim emb/hidden<br/>6 epochs lr 1e-3 batch 64"]
+    N2["BiLSTM test macro-F1 0.794<br/>best val 0.796 epoch 4"]
+    N3["DistilBERT multilingual 2 epochs<br/>lr 2e-5 batch 8 ~107 min/epoch CPU"]
+    N4["DistilBERT test macro-F1 0.812 acc 0.818"]
+  end
+
+  subgraph EVAL["Evaluation aligned with results.json"]
+    E1["Primary metric: test macro-F1"]
+    E2["Ranking: LogReg 0.818 BEST<br/>DistilBERT 0.812 | BiLSTM 0.794 | NB 0.779"]
+    E3["Confusion matrices LogReg BiLSTM DistilBERT"]
+    E4["391 test errors total<br/>slice F1 laugh 0.769 code-mix 0.841<br/>negation 0.788 short ≤4 tok 0.746"]
+    E5["Report PDF + Amna Mubarak 25k-8235.ipynb"]
+  end
+
+  A --> B --> C --> D --> E --> F --> G --> H
+  H --> F1 & F2 & F3 & F4 & F5
+  F1 --> C1
+  F2 --> C1
+  F3 --> C1
+  C1 --> C2 --> C3
+  C2 --> C4
+  C2 --> C5
+  F4 --> N1 --> N2
+  F5 --> N3 --> N4
+  C3 --> E1
+  C4 --> E1
+  C5 --> E1
+  N2 --> E1
+  N4 --> E1
+  E1 --> E2 --> E3 --> E4 --> E5
